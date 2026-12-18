@@ -1,0 +1,72 @@
+:root {
+  --ink: #1d2b24;
+  --muted: #55645c;
+  --paper: #f3f6f2;
+  --card: #ffffff;
+  --line: #d3dcd5;
+  --green: #17553b;
+  --red: #a92b2b;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.page { max-width: 34rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+.masthead { margin-bottom: 1.5rem; }
+.masthead h1 { margin: 0; color: var(--green); font-size: 2.25rem; line-height: 1.1; }
+.masthead p { margin: 0.5rem 0 0; color: var(--muted); }
+
+.card {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.card h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+.card p { margin: 0 0 0.75rem; }
+
+.groups { margin: 0; padding: 0; list-style: none; }
+.groups li { padding: 0.75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.groups li:first-child { border-top: 0; padding-top: 0; }
+.groups span { display: block; color: var(--muted); }
+
+form.card label { display: block; margin-bottom: 1rem; font-weight: 600; }
+form.card input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #7d8c83;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+}
+form.card button {
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--green);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+form.card button:disabled { opacity: 0.6; cursor: default; }
+form.card :focus-visible, .link:focus-visible { outline: 3px solid #6fae8f; outline-offset: 2px; }
+
+.error { color: var(--red); }
+.link { padding: 0.5rem 0; border: 0; background: none; color: var(--green); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Match Amplify's login box to the rest of the app. */
+[data-amplify-authenticator] {
+  --amplify-components-button-primary-background-color: var(--green);
+  --amplify-components-button-primary-hover-background-color: #0f4029;
+  --amplify-components-tabs-item-active-color: var(--green);
+  --amplify-components-tabs-item-active-border-color: var(--green);
+}
