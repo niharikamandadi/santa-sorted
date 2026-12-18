@@ -111,3 +111,78 @@ export function drawNames(
   }
   return fallback;
 }
+
+export interface Repair {
+  assignment: Assignment;
+  /** Givers who now have a different giftee. Tell only these people. */
+  changedGivers: string[];
+}
+
+/**
+ * Removes someone after the draw, changing as few people's giftees as possible.
+ * Returns null if no valid draw exists without them. Does not modify `current`.
+ *
+ * The leaver's Santa (start) now has no giftee, and the leaver's giftee
+ * (orphan) has no Santa. We need an augmenting path from start to orphan, and
+ * breadth-first search finds a shortest one, which means the fewest changes.
+ */
+export function repairAfterDropout(
+  current: Assignment,
+  leaver: string,
+  offLimits: readonly OffLimitPair[],
+  { random = secureRandomInt } = {},
+): Repair | null {
+  const santaOf = new Map([...current].map(([giver, receiver]) => [receiver, giver]));
+  const start = santaOf.get(leaver);
+  const orphan = current.get(leaver);
+  if (start === undefined || orphan === undefined) {
+    throw new Error("The leaver is not part of this draw");
+  }
+
+  const canGive = buildCanGive(offLimits);
+  const receivers = [...current.keys()].filter((id) => id !== leaver);
+
+  // "cameFrom.get(y) === u" means: u would take y's giftee, so y needs a new one.
+  const cameFrom = new Map<string, string | null>([[start, null]]);
+  const queue = [start];
+
+  // The loop also visits givers pushed onto the queue while it is running.
+  for (const giver of queue) {
+    for (const receiver of shuffle(receivers, random)) {
+      if (!canGive(giver, receiver)) continue;
+      if (receiver === orphan) {
+        return applyPath(current, leaver, giver, orphan, cameFrom);
+      }
+      const currentSanta = santaOf.get(receiver)!;
+      if (!cameFrom.has(currentSanta)) {
+        cameFrom.set(currentSanta, giver);
+        queue.push(currentSanta);
+      }
+    }
+  }
+  return null;
+}
+
+/** Walks the path backwards: each giver takes the new giftee and hands their old one back. */
+function applyPath(
+  current: Assignment,
+  leaver: string,
+  lastGiver: string,
+  orphan: string,
+  cameFrom: Map<string, string | null>,
+): Repair {
+  const assignment = new Map(current);
+  assignment.delete(leaver);
+  const changedGivers: string[] = [];
+
+  let giver: string | null = lastGiver;
+  let newGiftee = orphan;
+  while (giver !== null) {
+    const oldGiftee = current.get(giver)!;
+    assignment.set(giver, newGiftee);
+    changedGivers.push(giver);
+    newGiftee = oldGiftee;
+    giver = cameFrom.get(giver)!;
+  }
+  return { assignment, changedGivers };
+}
