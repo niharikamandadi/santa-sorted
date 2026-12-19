@@ -27,6 +27,11 @@ const schema = a.schema({
     isOrganiser: a.boolean().required(),
   }),
 
+  Giftee: a.customType({
+    name: a.string().required(),
+    wishlist: a.string().array().required(),
+  }),
+
   GroupDetails: a.customType({
     id: a.id().required(),
     name: a.string().required(),
@@ -37,6 +42,7 @@ const schema = a.schema({
     members: a.ref("Member").array().required(),
     myWishlist: a.string().array().required(),
     myOffLimits: a.string().array().required(),
+    myGiftee: a.ref("Giftee"),
   }),
 
   createGroup: a
@@ -88,6 +94,13 @@ const schema = a.schema({
     .mutation()
     .arguments({ groupId: a.id().required(), memberIds: a.string().array().required() })
     .returns(a.string().array())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  runDraw: a
+    .mutation()
+    .arguments({ groupId: a.id().required() })
+    .returns(a.ref("GroupDetails"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(api)),
 });

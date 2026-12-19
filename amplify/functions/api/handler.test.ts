@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { TransactionCanceledException } from "@aws-sdk/client-dynamodb";
-import { GetCommand, ScanCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, ScanCommand, TransactWriteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { transact, type Context } from "./common.ts";
 import type { Group, GroupDetails } from "./groups.ts";
 import { handleRequest } from "./handler.ts";
@@ -155,6 +155,76 @@ test("after the draw, off-limits is locked but wishlists are not", async () => {
   );
   await call("Asha", "saveWishlist", { groupId: id, items: ["late idea"] });
   assert.deepEqual((await details("Asha", id)).myWishlist, ["late idea"]);
+});
+
+test("a draw gives everyone one private, allowed match", async () => {
+  const names = ["Asha", "Bina", "Charu", "Divya"];
+  const { id } = await groupWith(...names);
+  const everyone = ["org", ...names];
+  for (const n of everyone) await call(n, "saveWishlist", { groupId: id, items: [`wish-${n}`] });
+  await call("Asha", "saveOffLimits", { groupId: id, memberIds: ["Bina"] });
+  assert.equal((await details("Asha", id)).myGiftee, null, "nothing to see before the draw");
+
+  const result = (await call("org", "runDraw", { groupId: id })) as GroupDetails;
+  assert.equal(result.status, "DRAWN");
+  const matches = new Map<string, string>();
+  for (const n of everyone) {
+    const view = await details(n, id);
+    const giftee = view.myGiftee!.name === "Org" ? "org" : view.myGiftee!.name;
+    matches.set(n, giftee);
+    assert.deepEqual(view.myGiftee!.wishlist, [`wish-${giftee}`]);
+    // The whole response mentions only two wishlists: their own and their giftee's.
+    const wishes = new Set(JSON.stringify(view).match(/wish-\w+/g));
+    assert.deepEqual(wishes, new Set([`wish-${n}`, `wish-${giftee}`]));
+  }
+  assert.deepEqual([...matches.values()].sort(), [...everyone].sort());
+  for (const [giver, giftee] of matches) assert.notEqual(giver, giftee);
+  assert.notEqual(matches.get("Asha"), "Bina");
+  assert.notEqual(matches.get("Bina"), "Asha", "off-limits works in both directions");
+});
+
+test("a draw is refused when it isn't allowed or possible", async () => {
+  const { id, inviteCode } = await groupWith("Asha", "Bina");
+  const draw = (user: string) => call(user, "runDraw", { groupId: id });
+  await assert.rejects(draw("org"), /at least 4/);
+  await call("Charu", "joinGroup", { inviteCode, displayName: "Charu" });
+  await assert.rejects(draw("Asha"), /Only the organiser/);
+  await assert.rejects(draw("stranger"), /Group not found/);
+
+  await call("Asha", "saveOffLimits", { groupId: id, memberIds: ["org", "Bina", "Charu"] });
+  await assert.rejects(draw("org"), (error: Error) => {
+    assert.match(error.message, /No draw is possible/);
+    assert.doesNotMatch(error.message, /Asha|Bina|Charu/);
+    return true;
+  });
+  assert.equal((await details("org", id)).status, "OPEN", "a failed draw leaves the group open");
+});
+
+test("two draws at once: only one counts", async () => {
+  const { id } = await groupWith("Asha", "Bina", "Charu");
+  const draws = await Promise.allSettled([1, 2].map(() => call("org", "runDraw", { groupId: id })));
+  assert.deepEqual(draws.map((d) => d.status).sort(), ["fulfilled", "rejected"]);
+  await assert.rejects(call("org", "runDraw", { groupId: id }), /already been drawn/);
+});
+
+test("a draw is not saved if someone joins while it is running", async () => {
+  const { id, inviteCode } = await groupWith("Asha", "Bina", "Charu");
+  // Lets a fifth person in after the draw has read the group, just before it saves.
+  const db = {
+    send: async (command: object) => {
+      if (command instanceof TransactWriteCommand) {
+        await call("Late", "joinGroup", { inviteCode, displayName: "Late" });
+      }
+      return local.db.send(command as ScanCommand);
+    },
+  } as unknown as Context["db"];
+  const event = { fieldName: "runDraw", arguments: { groupId: id }, identity: { sub: "org" } };
+  await assert.rejects(handleRequest(event, db, TABLE), /just changed/);
+
+  const group = await details("Late", id);
+  assert.deepEqual([group.status, group.members.length], ["OPEN", 5]);
+  await call("org", "runDraw", { groupId: id });
+  assert.ok((await details("Late", id)).myGiftee);
 });
 
 test("many people can join at the same moment", async () => {

@@ -1,6 +1,7 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { UserError, type Context } from "./common.ts";
+import { runDraw } from "./draw.ts";
 import { createGroup, groupDetails, joinGroup, myGroups, viewInvite } from "./groups.ts";
 import { saveOffLimits, saveWishlist } from "./preferences.ts";
 
@@ -24,6 +25,7 @@ const operations = new Map<
     groupDetails,
     saveWishlist,
     saveOffLimits,
+    runDraw,
   }),
 );
 

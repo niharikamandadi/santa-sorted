@@ -13,6 +13,7 @@ import {
   type Context,
   type MetaItem,
 } from "./common.ts";
+import { readMyGiftee } from "./draw.ts";
 
 export interface Group {
   id: string;
@@ -36,6 +37,8 @@ export interface GroupDetails extends Group {
   members: { id: string; name: string; isYou: boolean; isOrganiser: boolean }[];
   myWishlist: string[];
   myOffLimits: string[];
+  /** Who the caller drew, or null before the draw. */
+  myGiftee: { name: string; wishlist: string[] } | null;
 }
 
 const MAX_BUDGET = 100_000;
@@ -190,7 +193,7 @@ export async function joinGroup(
   return toGroup(meta, userId);
 }
 
-/** Returns only the caller's own wishlist and off-limits list, never anyone else's. */
+/** Returns the caller's own lists and giftee. Nobody else's lists or matches are ever included. */
 export async function groupDetails(
   context: Context,
   args: { groupId?: unknown },
@@ -211,5 +214,6 @@ export async function groupDetails(
       .sort((a, b) => a.name.localeCompare(b.name)),
     myWishlist: me.wishlist,
     myOffLimits: me.offLimits,
+    myGiftee: meta.status === "OPEN" ? null : await readMyGiftee(context, meta.pk, members),
   };
 }
