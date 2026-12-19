@@ -300,6 +300,71 @@
               "attributes": []
             }
           }
+        },
+        "Message": {
+          "name": "Message",
+          "fields": {
+            "fromMe": {
+              "name": "fromMe",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": true,
+              "attributes": []
+            },
+            "text": {
+              "name": "text",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            }
+          }
+        },
+        "SantaChat": {
+          "name": "SantaChat",
+          "fields": {
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
+            "messages": {
+              "name": "messages",
+              "isArray": true,
+              "type": {
+                "nonModel": "Message"
+              },
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": false
+            }
+          }
+        },
+        "MyChats": {
+          "name": "MyChats",
+          "fields": {
+            "withGiftee": {
+              "name": "withGiftee",
+              "isArray": true,
+              "type": {
+                "nonModel": "Message"
+              },
+              "isRequired": false,
+              "attributes": [],
+              "isArrayNullable": false
+            },
+            "withSanta": {
+              "name": "withSanta",
+              "isArray": false,
+              "type": {
+                "nonModel": "SantaChat"
+              },
+              "isRequired": false,
+              "attributes": []
+            }
+          }
         }
       },
       "queries": {
@@ -333,6 +398,22 @@
           "isArray": false,
           "type": {
             "nonModel": "GroupDetails"
+          },
+          "isRequired": false,
+          "arguments": {
+            "groupId": {
+              "name": "groupId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            }
+          }
+        },
+        "myChats": {
+          "name": "myChats",
+          "isArray": false,
+          "type": {
+            "nonModel": "MyChats"
           },
           "isRequired": false,
           "arguments": {
@@ -531,6 +612,40 @@
               "isArray": false,
               "type": "String",
               "isRequired": false
+            }
+          }
+        },
+        "sendMessage": {
+          "name": "sendMessage",
+          "isArray": false,
+          "type": {
+            "nonModel": "MyChats"
+          },
+          "isRequired": false,
+          "arguments": {
+            "groupId": {
+              "name": "groupId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "gifteeId": {
+              "name": "gifteeId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": false
+            },
+            "chatId": {
+              "name": "chatId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": false
+            },
+            "text": {
+              "name": "text",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true
             }
           }
         }
