@@ -1,8 +1,8 @@
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../amplify/data/resource";
-import type { Group } from "../amplify/functions/api/groups";
+import type { Group, GroupDetails, Invite } from "../amplify/functions/api/groups";
 
-export type { Group };
+export type { Group, GroupDetails, Invite };
 
 // Created on first use, because Amplify must be configured before this runs.
 let cached: ReturnType<typeof generateClient<Schema>> | undefined;
@@ -29,4 +29,24 @@ export async function createGroup(input: {
   displayName: string;
 }): Promise<Group> {
   return unwrap<Group>(await client().mutations.createGroup(input));
+}
+
+export async function viewInvite(inviteCode: string): Promise<Invite> {
+  return unwrap<Invite>(await client().queries.viewInvite({ inviteCode }));
+}
+
+export async function joinGroup(inviteCode: string, displayName: string): Promise<Group> {
+  return unwrap<Group>(await client().mutations.joinGroup({ inviteCode, displayName }));
+}
+
+export async function groupDetails(groupId: string): Promise<GroupDetails> {
+  return unwrap<GroupDetails>(await client().queries.groupDetails({ groupId }));
+}
+
+export async function saveWishlist(groupId: string, items: string[]): Promise<string[]> {
+  return unwrap<string[]>(await client().mutations.saveWishlist({ groupId, items }));
+}
+
+export async function saveOffLimits(groupId: string, memberIds: string[]): Promise<string[]> {
+  return unwrap<string[]>(await client().mutations.saveOffLimits({ groupId, memberIds }));
 }

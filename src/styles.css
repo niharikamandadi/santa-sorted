@@ -30,13 +30,16 @@ body { margin: 0; }
 .card h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
 .card p { margin: 0 0 0.75rem; }
 
-.groups { margin: 0; padding: 0; list-style: none; }
-.groups li { padding: 0.75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.groups li:first-child { border-top: 0; padding-top: 0; }
-.groups span { display: block; color: var(--muted); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { padding: 0.75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.list li:first-child { border-top: 0; padding-top: 0; }
+.list span { display: block; color: var(--muted); }
 
-form.card label { display: block; margin-bottom: 1rem; font-weight: 600; }
-form.card input {
+.card a, main > p a { color: var(--green); }
+.list a { font-weight: 600; }
+
+.card label { display: block; margin-bottom: 1rem; font-weight: 600; }
+.card input:not([type="checkbox"]), .card textarea {
   display: block;
   width: 100%;
   margin-top: 0.25rem;
@@ -46,7 +49,7 @@ form.card input {
   font: inherit;
   font-weight: 400;
 }
-form.card button {
+.card button {
   width: 100%;
   padding: 0.75rem;
   border: 0;
@@ -57,8 +60,18 @@ form.card button {
   font-weight: 600;
   cursor: pointer;
 }
-form.card button:disabled { opacity: 0.6; cursor: default; }
-form.card :focus-visible, .link:focus-visible { outline: 3px solid #6fae8f; outline-offset: 2px; }
+.card button:disabled { opacity: 0.6; cursor: default; }
+.page :focus-visible { outline: 3px solid #6fae8f; outline-offset: 2px; }
+
+.card textarea { margin: 0 0 1rem; resize: vertical; }
+
+fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
+.card label.check { display: flex; gap: 0.75rem; align-items: center; margin: 0; padding: 0.5rem 0; font-weight: 400; overflow-wrap: anywhere; }
+.check input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--green); }
+
+.hint { margin: 0 0 1rem; font-weight: 600; }
+.card .saved { min-height: 1.5rem; margin: 0.5rem 0 0; color: var(--green); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .error { color: var(--red); }
 .link { padding: 0.5rem 0; border: 0; background: none; color: var(--green); font: inherit; text-decoration: underline; cursor: pointer; }
