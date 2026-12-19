@@ -76,6 +76,20 @@ const schema = a.schema({
     .returns(a.ref("GroupDetails"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(api)),
+
+  saveWishlist: a
+    .mutation()
+    .arguments({ groupId: a.id().required(), items: a.string().array().required() })
+    .returns(a.string().array())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  saveOffLimits: a
+    .mutation()
+    .arguments({ groupId: a.id().required(), memberIds: a.string().array().required() })
+    .returns(a.string().array())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

@@ -2,6 +2,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { UserError, type Context } from "./common.ts";
 import { createGroup, groupDetails, joinGroup, myGroups, viewInvite } from "./groups.ts";
+import { saveOffLimits, saveWishlist } from "./preferences.ts";
 
 /** What Amplify's API sends to the Lambda for each request. */
 export interface ApiEvent {
@@ -14,7 +15,17 @@ export interface ApiEvent {
 const operations = new Map<
   string,
   (context: Context, args: Record<string, unknown>) => Promise<unknown>
->(Object.entries({ createGroup, myGroups, viewInvite, joinGroup, groupDetails }));
+>(
+  Object.entries({
+    createGroup,
+    myGroups,
+    viewInvite,
+    joinGroup,
+    groupDetails,
+    saveWishlist,
+    saveOffLimits,
+  }),
+);
 
 // Created once and reused while this Lambda instance stays warm.
 const db = DynamoDBDocumentClient.from(new DynamoDBClient());

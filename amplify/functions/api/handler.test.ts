@@ -114,6 +114,49 @@ test("outsiders get the same answer for a real group and a made-up one", async (
   await assert.rejects(details("stranger", "made-up"), { message: "Group not found" });
 });
 
+test("wishlists and off-limits lists are visible only to their owner", async () => {
+  const { id } = await groupWith("Asha", "Bina");
+  await call("Asha", "saveWishlist", { groupId: id, items: [" secret-mug ", "secret-socks"] });
+  await call("Asha", "saveOffLimits", { groupId: id, memberIds: ["Bina", "Bina"] });
+
+  const mine = await details("Asha", id);
+  assert.deepEqual(mine.myWishlist, ["secret-mug", "secret-socks"]);
+  assert.deepEqual(mine.myOffLimits, ["Bina"]);
+  for (const other of ["Bina", "org"]) {
+    const theirs = await details(other, id);
+    assert.deepEqual([theirs.myWishlist, theirs.myOffLimits], [[], []]);
+    assert.doesNotMatch(JSON.stringify(theirs), /secret|wishlist"|offLimits"/);
+  }
+});
+
+test("wishlists are checked, and only members can save one", async () => {
+  const { id } = await groupWith();
+  const save = (user: string, items: unknown) => call(user, "saveWishlist", { groupId: id, items });
+  await assert.rejects(save("org", ["ok", "  "]), /Each wish is required/);
+  await assert.rejects(save("org", ["x".repeat(201)]), /200 characters/);
+  await assert.rejects(save("org", Array(21).fill("sock")), /at most 20/);
+  await assert.rejects(save("stranger", ["sock"]), /Group not found/);
+  assert.deepEqual(await save("org", []), []);
+});
+
+test("off-limits only accepts other members of the group", async () => {
+  const { id } = await groupWith("Asha");
+  for (const memberIds of [["org"], ["stranger"], [42]]) {
+    await assert.rejects(call("org", "saveOffLimits", { groupId: id, memberIds }), /other people/);
+  }
+});
+
+test("after the draw, off-limits is locked but wishlists are not", async () => {
+  const { id } = await groupWith("Asha");
+  await markDrawn(id);
+  await assert.rejects(
+    call("Asha", "saveOffLimits", { groupId: id, memberIds: ["org"] }),
+    /already been drawn/,
+  );
+  await call("Asha", "saveWishlist", { groupId: id, items: ["late idea"] });
+  assert.deepEqual((await details("Asha", id)).myWishlist, ["late idea"]);
+});
+
 test("many people can join at the same moment", async () => {
   const { id, inviteCode } = await groupWith();
   const names = Array.from({ length: 20 }, (_, i) => `crowd${i}`);
