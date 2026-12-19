@@ -1,6 +1,10 @@
 import { Amplify } from "aws-amplify";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource/caprasimo/400.css";
+import "@fontsource/mukta/400.css";
+import "@fontsource/mukta/600.css";
+import "@fontsource/mukta/700.css";
 import "@aws-amplify/ui-react/styles.css";
 import "./styles.css";
 import { App } from "./App";

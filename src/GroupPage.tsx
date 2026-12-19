@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { groupDetails, removeMember, saveOffLimits, saveWishlist, type GroupDetails } from "./api";
-import { DrawNames, Reveal } from "./Draw";
+import { DrawNames } from "./Draw";
+import { Progress } from "./Progress";
+import { Reveal } from "./Reveal";
 import { messageOf, useAction } from "./useAction";
 import { homeLink, inviteUrl } from "./useRoute";
 
@@ -14,14 +16,15 @@ export function GroupPage({ id }: { id: string }) {
 
   return (
     <>
-      <p><a href={homeLink}>← Your groups</a></p>
+      <p className="back"><a href={homeLink}>← Your groups</a></p>
       {error && <section className="card"><p role="alert" className="error">{error}</p></section>}
       {!group && !error && <section className="card"><p>Loading…</p></section>}
       {group && (
         <>
-          <section className="card">
-            <h2>{group.name}</h2>
+          <section className="group-head">
+            <h1>{group.name}</h1>
             <p>Budget ₹{group.budget.toLocaleString("en-IN")} per gift</p>
+            <Progress group={group} />
             {group.inviteCode && group.status === "OPEN" && <InviteLink code={group.inviteCode} />}
           </section>
           {group.myGiftee && <Reveal giftee={group.myGiftee} />}
@@ -78,7 +81,7 @@ function Members({
   return (
     <section className="card">
       <h2>Members ({group.members.length})</h2>
-      <ul className="list">
+      <ul className="members">
         {group.members.map((member) => (
           <li key={member.id}>
             {member.name}

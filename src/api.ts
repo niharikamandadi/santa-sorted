@@ -27,6 +27,7 @@ export async function createGroup(input: {
   name: string;
   budget: number;
   displayName: string;
+  expectedMembers?: number;
 }): Promise<Group> {
   return unwrap<Group>(await client().mutations.createGroup(input));
 }

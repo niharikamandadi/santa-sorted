@@ -2,29 +2,29 @@ import { Authenticator } from "@aws-amplify/ui-react";
 import { GroupPage } from "./GroupPage";
 import { Home } from "./Home";
 import { JoinPage } from "./JoinPage";
+import { Masthead } from "./Masthead";
 import { useRoute } from "./useRoute";
 
 export function App({ backendReady }: { backendReady: boolean }) {
   return (
-    <div className="page">
-      <header className="masthead">
-        <h1>Santa Sorted</h1>
-        <p>Fair draws and private wishlists for your hostel.</p>
-      </header>
-      {backendReady ? (
-        <Authenticator components={{ Header: LoginHint }}>
-          {({ signOut }) => <Pages onSignOut={() => signOut?.()} />}
-        </Authenticator>
-      ) : (
-        <main className="card">
-          <h2>Backend not connected yet</h2>
-          <p>
-            Login and groups will work once the AWS backend is deployed and{" "}
-            <code>amplify_outputs.json</code> exists.
-          </p>
-        </main>
-      )}
-    </div>
+    <>
+      <Masthead />
+      <div className="page">
+        {backendReady ? (
+          <Authenticator components={{ Header: LoginHint }}>
+            {({ signOut }) => <Pages onSignOut={() => signOut?.()} />}
+          </Authenticator>
+        ) : (
+          <main className="card">
+            <h2>Backend not connected yet</h2>
+            <p>
+              Login and groups will work once the AWS backend is deployed and{" "}
+              <code>amplify_outputs.json</code> exists.
+            </p>
+          </main>
+        )}
+      </div>
+    </>
   );
 }
 
