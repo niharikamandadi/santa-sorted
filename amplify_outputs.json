@@ -167,6 +167,13 @@
               "isRequired": false,
               "attributes": [],
               "isArrayNullable": false
+            },
+            "changed": {
+              "name": "changed",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": true,
+              "attributes": []
             }
           }
         },
@@ -224,6 +231,20 @@
               "isRequired": false,
               "attributes": [],
               "isArrayNullable": false
+            },
+            "expectedMembers": {
+              "name": "expectedMembers",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false,
+              "attributes": []
+            },
+            "wishlistCount": {
+              "name": "wishlistCount",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": true,
+              "attributes": []
             },
             "myWishlist": {
               "name": "myWishlist",
@@ -322,6 +343,12 @@
               "isArray": false,
               "type": "String",
               "isRequired": true
+            },
+            "expectedMembers": {
+              "name": "expectedMembers",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": false
             }
           }
         },
@@ -401,6 +428,28 @@
           "arguments": {
             "groupId": {
               "name": "groupId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            }
+          }
+        },
+        "removeMember": {
+          "name": "removeMember",
+          "isArray": false,
+          "type": {
+            "nonModel": "GroupDetails"
+          },
+          "isRequired": false,
+          "arguments": {
+            "groupId": {
+              "name": "groupId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "memberId": {
+              "name": "memberId",
               "isArray": false,
               "type": "ID",
               "isRequired": true
