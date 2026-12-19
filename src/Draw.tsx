@@ -42,6 +42,7 @@ export function Reveal({ giftee }: { giftee: NonNullable<GroupDetails["myGiftee"
   return (
     <section className="card reveal">
       <h2>Names have been drawn</h2>
+      {giftee.changed && <p className="notice">Someone left the group, so you have a new person.</p>}
       {shown ? (
         <>
           <p>You're the Secret Santa for</p>

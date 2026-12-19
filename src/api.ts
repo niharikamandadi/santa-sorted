@@ -54,3 +54,7 @@ export async function saveOffLimits(groupId: string, memberIds: string[]): Promi
 export async function runDraw(groupId: string): Promise<GroupDetails> {
   return unwrap<GroupDetails>(await client().mutations.runDraw({ groupId }));
 }
+
+export async function removeMember(groupId: string, memberId: string): Promise<GroupDetails> {
+  return unwrap<GroupDetails>(await client().mutations.removeMember({ groupId, memberId }));
+}

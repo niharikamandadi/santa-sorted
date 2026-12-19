@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { groupDetails, saveOffLimits, saveWishlist, type GroupDetails } from "./api";
+import { groupDetails, removeMember, saveOffLimits, saveWishlist, type GroupDetails } from "./api";
 import { DrawNames, Reveal } from "./Draw";
 import { messageOf, useAction } from "./useAction";
 import { homeLink, inviteUrl } from "./useRoute";
@@ -25,7 +25,7 @@ export function GroupPage({ id }: { id: string }) {
             {group.inviteCode && group.status === "OPEN" && <InviteLink code={group.inviteCode} />}
           </section>
           {group.myGiftee && <Reveal giftee={group.myGiftee} />}
-          <Members group={group} />
+          <Members group={group} onChange={setGroup} />
           <Wishlist group={group} />
           <OffLimits group={group} />
           {group.isOrganiser && group.status === "OPEN" && (
@@ -54,7 +54,27 @@ function InviteLink({ code }: { code: string }) {
   );
 }
 
-function Members({ group }: { group: GroupDetails }) {
+function Members({
+  group,
+  onChange,
+}: {
+  group: GroupDetails;
+  onChange: (group: GroupDetails) => void;
+}) {
+  const { busy, error, run } = useAction();
+
+  function remove(member: GroupDetails["members"][number]) {
+    const drawn = group.status !== "OPEN";
+    let question = `Remove ${member.name} from the group? This can't be undone.`;
+    if (drawn) question += " Anyone whose match changes will be told, but you won't see who.";
+    if (drawn && group.members.length === 4) {
+      question += " With only 3 people left, everyone will be able to work out who has whom.";
+    }
+    if (window.confirm(question)) {
+      void run(async () => onChange(await removeMember(group.id, member.id)));
+    }
+  }
+
   return (
     <section className="card">
       <h2>Members ({group.members.length})</h2>
@@ -64,9 +84,21 @@ function Members({ group }: { group: GroupDetails }) {
             {member.name}
             {member.isYou && " (you)"}
             {member.isOrganiser && <span>Organiser</span>}
+            {group.isOrganiser && !member.isYou && (
+              <button
+                type="button"
+                className="remove"
+                aria-label={`Remove ${member.name}`}
+                disabled={busy}
+                onClick={() => remove(member)}
+              >
+                Remove
+              </button>
+            )}
           </li>
         ))}
       </ul>
+      {error && <p role="alert" className="error">{error}</p>}
     </section>
   );
 }
