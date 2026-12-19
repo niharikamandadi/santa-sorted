@@ -1,5 +1,6 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
+import { myChats, sendMessage } from "./chat.ts";
 import { UserError, type Context } from "./common.ts";
 import { removeMember, runDraw, setGiftBought } from "./draw.ts";
 import { createGroup, groupDetails, joinGroup, myGroups, setExchangeDate, viewInvite } from "./groups.ts";
@@ -29,6 +30,8 @@ const operations = new Map<
     removeMember,
     setGiftBought,
     setExchangeDate,
+    myChats,
+    sendMessage,
   }),
 );
 

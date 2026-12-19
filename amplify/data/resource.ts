@@ -52,6 +52,21 @@ const schema = a.schema({
     giftsReady: a.integer(),
   }),
 
+  Message: a.customType({
+    fromMe: a.boolean().required(),
+    text: a.string().required(),
+  }),
+
+  SantaChat: a.customType({
+    chatId: a.id().required(),
+    messages: a.ref("Message").array().required(),
+  }),
+
+  MyChats: a.customType({
+    withGiftee: a.ref("Message").array().required(),
+    withSanta: a.ref("SantaChat"),
+  }),
+
   createGroup: a
     .mutation()
     .arguments({
@@ -134,6 +149,25 @@ const schema = a.schema({
     .mutation()
     .arguments({ groupId: a.id().required(), date: a.string() })
     .returns(a.ref("GroupDetails"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  myChats: a
+    .query()
+    .arguments({ groupId: a.id().required() })
+    .returns(a.ref("MyChats"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  sendMessage: a
+    .mutation()
+    .arguments({
+      groupId: a.id().required(),
+      gifteeId: a.id(),
+      chatId: a.id(),
+      text: a.string().required(),
+    })
+    .returns(a.ref("MyChats"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(api)),
 });

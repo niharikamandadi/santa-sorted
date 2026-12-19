@@ -7,6 +7,7 @@ import {
   type OffLimitPair,
 } from "../../../lib/draw/draw.ts";
 import {
+  chatKey,
   memberKey,
   readMyGroup,
   transact,
@@ -49,6 +50,14 @@ const putDraw = (table: string, pk: string, assignment: Assignment, changed: str
     },
   },
 });
+
+/** The whole draw, giver -> receiver. For use inside the server only. */
+export async function readAssignment({ db, table }: Context, pk: string): Promise<Assignment> {
+  const saved = await db.send(
+    new GetCommand({ TableName: table, Key: { pk, sk: "DRAW" }, ConsistentRead: true }),
+  );
+  return new Map(Object.entries(saved.Item?.assignment ?? {}));
+}
 
 /** Draws names for the whole group. The organiser starts it but learns only their own giftee. */
 export async function runDraw(
@@ -115,6 +124,11 @@ export async function removeMember(
     const alreadyChanged = Object.keys(saved.Item!.changed ?? {});
     const changed = [...alreadyChanged, ...repair.changedGivers].filter((id) => id !== leaver.userId);
     items.push(putDraw(table, meta.pk, repair.assignment, changed));
+    // Chats between people who are no longer matched are deleted for good.
+    for (const giver of [...repair.changedGivers, leaver.userId]) {
+      const Key = chatKey(meta.pk, giver, current.get(giver)!);
+      items.push({ Delete: { TableName: table, Key } });
+    }
   }
   await transact(db, items);
   return groupDetails(context, args);
@@ -150,12 +164,9 @@ export async function setGiftBought(
 }
 
 /** How many people have bought for their current giftee. Only ever sent to the organiser. */
-export async function countGiftsReady({ db, table }: Context, pk: string, members: MemberItem[]) {
-  const draw = await db.send(
-    new GetCommand({ TableName: table, Key: { pk, sk: "DRAW" }, ConsistentRead: true }),
-  );
-  const assignment = draw.Item?.assignment ?? {};
-  return members.filter((m) => m.boughtFor && m.boughtFor === assignment[m.userId]).length;
+export async function countGiftsReady(context: Context, pk: string, members: MemberItem[]) {
+  const assignment = await readAssignment(context, pk);
+  return members.filter((m) => m.boughtFor && m.boughtFor === assignment.get(m.userId)).length;
 }
 
 /** The person the caller drew. Reads only the caller's own entry from the saved draw. */

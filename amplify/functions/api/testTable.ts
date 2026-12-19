@@ -3,15 +3,15 @@ import { CreateTableCommand, DynamoDBClient, ListTablesCommand } from "@aws-sdk/
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import DynamoDbLocal from "dynamodb-local";
 
-const PORT = 8123;
+const DEFAULT_PORT = 8123;
 export const TABLE = "test";
 
 /** Starts Amazon's offline DynamoDB (needs Java) with the same table as backend.ts. */
-export async function startTestTable() {
-  const server = await DynamoDbLocal.launch(PORT, null, []);
+export async function startTestTable(port = DEFAULT_PORT) {
+  const server = await DynamoDbLocal.launch(port, null, []);
   // Fake credentials and a localhost address: these tests can never reach AWS.
   const client = new DynamoDBClient({
-    endpoint: `http://127.0.0.1:${PORT}`,
+    endpoint: `http://127.0.0.1:${port}`,
     region: "local",
     credentials: { accessKeyId: "local", secretAccessKey: "local" },
     maxAttempts: 1,

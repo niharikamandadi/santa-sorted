@@ -45,6 +45,11 @@ export interface MemberItem {
 
 export const groupKey = (groupId: string) => `GROUP#${groupId}`;
 export const groupIdOf = (pk: string) => pk.slice(groupKey("").length);
+/** Chats are kept apart from the group's own items, so loading a group never reads them. */
+export const chatKey = (groupPk: string, santa: string, giftee: string) => ({
+  pk: `CHAT#${groupIdOf(groupPk)}`,
+  sk: `${santa}#${giftee}`,
+});
 export const memberKey = (userId: string) => `MEMBER#${userId}`;
 
 export function cleanText(value: unknown, label: string, maxLength: number): string {
