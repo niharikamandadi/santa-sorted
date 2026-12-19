@@ -69,6 +69,9 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
 .card label.check { display: flex; gap: 0.75rem; align-items: center; margin: 0; padding: 0.5rem 0; font-weight: 400; overflow-wrap: anywhere; }
 .check input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--green); }
 
+.giftee { color: var(--red); font-size: 2rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.reveal ul { margin: 0 0 1rem; padding-left: 1.25rem; overflow-wrap: anywhere; }
+
 .hint { margin: 0 0 1rem; font-weight: 600; }
 .card .saved { min-height: 1.5rem; margin: 0.5rem 0 0; color: var(--green); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

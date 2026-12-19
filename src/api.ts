@@ -50,3 +50,7 @@ export async function saveWishlist(groupId: string, items: string[]): Promise<st
 export async function saveOffLimits(groupId: string, memberIds: string[]): Promise<string[]> {
   return unwrap<string[]>(await client().mutations.saveOffLimits({ groupId, memberIds }));
 }
+
+export async function runDraw(groupId: string): Promise<GroupDetails> {
+  return unwrap<GroupDetails>(await client().mutations.runDraw({ groupId }));
+}

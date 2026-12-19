@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { groupDetails, saveOffLimits, saveWishlist, type GroupDetails } from "./api";
+import { DrawNames, Reveal } from "./Draw";
 import { messageOf, useAction } from "./useAction";
 import { homeLink, inviteUrl } from "./useRoute";
 
@@ -23,9 +24,13 @@ export function GroupPage({ id }: { id: string }) {
             <p>Budget ₹{group.budget.toLocaleString("en-IN")} per gift</p>
             {group.inviteCode && group.status === "OPEN" && <InviteLink code={group.inviteCode} />}
           </section>
+          {group.myGiftee && <Reveal giftee={group.myGiftee} />}
           <Members group={group} />
           <Wishlist group={group} />
           <OffLimits group={group} />
+          {group.isOrganiser && group.status === "OPEN" && (
+            <DrawNames group={group} onDrawn={(drawn) => { setGroup(drawn); window.scrollTo(0, 0); }} />
+          )}
         </>
       )}
     </>
