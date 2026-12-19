@@ -1,6 +1,6 @@
 # Santa Sorted: handoff
 
-Written Saturday 19 December 2026, about 10:20 PM IST. It covers where the project stands, why it is built this way, and how to carry on safely.
+Last updated Saturday 19 December 2026, about 10:40 PM IST, with the Santa chat release. It covers where the project stands, why it is built this way, and how to carry on safely.
 
 **This repo is public, so this file is too.** It contains no passwords, keys, AWS account ID or email addresses. Keep it that way.
 
@@ -9,26 +9,26 @@ Written Saturday 19 December 2026, about 10:20 PM IST. It covers where the proje
 | | |
 |---|---|
 | Live site | https://santa-sorted.amplify.app |
-| Live version | `main` at `0c7210a` |
-| Ready but **not released** | Anonymous Santa chat, on `dev` (`55e4248`, `2f3bca3`, `815a773`) |
-| Tests | 48 passing on `dev`, 41 on `main` |
+| Live version | `main`, which includes every feature below, up to the anonymous Santa chat |
+| Waiting to be released | Nothing |
+| **Feature freeze** | **On since this release. Bug fixes only** |
+| Tests | 48 passing |
 | AWS region | Mumbai (`ap-south-1`) |
 | AWS plan | Free plan |
 | Deadline | Form closes at midnight IST at the end of Sunday 20 December. **Aim to submit by 9 PM.** |
 
 **Still to do**
 
-1. Decide whether to release the chat (waiting for Niharika's approval; steps in section 6).
-2. If it is released: add the chat to the README, change its test count from 41 to 48, and add a line to `docs/demo-script.md`. The script is already about 2:45, so trim something else.
-3. Amazon Bedrock: the account was blocked when checked on Saturday evening. If it is not unlocked by 1 PM Sunday, drop the AI gift helper.
-4. Record the video (target 4 PM Sunday), fill in the form (7 PM), submit (9 PM).
-5. Check the hackathon rules on disclosing AI coding tools. Claude Code was used to build this.
+1. Try the chat on the live site with a test group that has already been drawn.
+2. Get 5 people into the demo group, and don't draw names in it before recording.
+3. Record the video (target 4 PM Sunday; the script runs to about 2:45), fill in the form (7 PM), submit (9 PM).
+4. Check the hackathon rules on disclosing AI coding tools. Claude Code was used to build this.
 
 **Sunday plan**
 
 | By | What |
 |---|---|
-| 1 PM | Feature freeze and Bedrock cutoff |
+| 1 PM | Chat checked, demo group ready, one practice run done |
 | 4 PM | Video recorded |
 | 7 PM | Form filled in, links checked in a private window |
 | 9 PM | Submitted |
@@ -36,7 +36,7 @@ Written Saturday 19 December 2026, about 10:20 PM IST. It covers where the proje
 ## 2. Rules
 
 - **Never run `npx ampx sandbox delete`.** The "sandbox" is the live backend. Deleting it destroys every account, group and draw.
-- **No new features after 1 PM Sunday.** Bug fixes only, so the video matches the live app.
+- **Feature freeze: bug fixes only.** It was planned for 1 PM Sunday and started early, on Saturday night after the chat release. The video must match the live app.
 - **Work on `dev`.** A push to `main` publishes the site automatically, so merge only with Niharika's approval.
 - **Don't create or deploy AWS resources without asking first.**
 - **Don't upgrade the AWS plan, create an AWS Organization, or enable IAM Identity Center with one.** Creating an Organization moves a Free plan account to a paid plan and ends its credits.
@@ -58,8 +58,8 @@ Written Saturday 19 December 2026, about 10:20 PM IST. It covers where the proje
 | Design pass | Winter look, gift box reveal, group progress | `8aea6c6`, `20153b0` |
 | Submission drafts | Tagline, README, video script | `402c63f`, `ae328d6`, `c5a2dcd` |
 | Date and gifts ready | Exchange date with countdown, "gift bought", organiser's total | `5513ffe`, `4837847` |
-| Santa chat (**not released**) | Anonymous messages between a Santa and their giftee | `55e4248`, `2f3bca3`, `815a773` |
-| AI gift helper | Not built. Blocked by Bedrock access | none |
+| Santa chat | Anonymous messages between a Santa and their giftee | `55e4248`, `2f3bca3`, `815a773` |
+| AI gift helper | Not built. Bedrock access was blocked, and the feature freeze now rules it out for this submission | none |
 
 ## 4. How it works
 
@@ -257,6 +257,8 @@ Tests cover the main guarantees. For the chat, five protections were broken on p
 
 ## 8. Bedrock and the AI helper
 
+**Not part of this submission**, because of the feature freeze. These notes are for later.
+
 Checked on Saturday evening with read-only commands:
 
 - Models are offered in Mumbai, but all 12 we checked there said `NOT_AUTHORIZED`, and every quota we checked was 0.
@@ -274,7 +276,7 @@ If it is ever built: Strands Agents has a TypeScript version that would fit the 
 
 ## 9. Problems we hit
 
-- **The site doesn't load on the home network.** On Saturday night, IPv6 on this network was failing for other sites too, including aws.amazon.com. Over IPv4 the site answered 12 out of 12 times. Use mobile data, and check this before recording the video.
+- **The site doesn't load on the home network.** On Saturday night, IPv6 on this network was failing for other sites too, including aws.amazon.com. Over IPv4 the site answered 12 out of 12 times, and it loaded fine on mobile data. If it happens again, use a phone hotspot, and check this before recording the video.
 - **`npm install` can break the lock file.** It happened twice, and would make the live build fail. After adding a package, run `npm ci --dry-run --ignore-scripts`. If it prints `npm error`, copy `package.json` and `package-lock.json` to an empty folder, run `npm install --package-lock-only --ignore-scripts` there, and copy the lock file back.
 - **Backend tests need Java.** The first run downloads DynamoDB Local, so it is slower. They use ports 8123 and 8124.
 - **Docker got stuck** on this laptop and isn't needed. Quit it to free memory.
