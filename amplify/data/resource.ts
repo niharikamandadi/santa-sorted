@@ -12,6 +12,33 @@ const schema = a.schema({
     isOrganiser: a.boolean().required(),
   }),
 
+  Invite: a.customType({
+    groupId: a.id().required(),
+    name: a.string().required(),
+    budget: a.integer().required(),
+    isOpen: a.boolean().required(),
+    alreadyJoined: a.boolean().required(),
+  }),
+
+  Member: a.customType({
+    id: a.id().required(),
+    name: a.string().required(),
+    isYou: a.boolean().required(),
+    isOrganiser: a.boolean().required(),
+  }),
+
+  GroupDetails: a.customType({
+    id: a.id().required(),
+    name: a.string().required(),
+    budget: a.integer().required(),
+    status: a.string().required(),
+    isOrganiser: a.boolean().required(),
+    inviteCode: a.string(),
+    members: a.ref("Member").array().required(),
+    myWishlist: a.string().array().required(),
+    myOffLimits: a.string().array().required(),
+  }),
+
   createGroup: a
     .mutation()
     .arguments({
@@ -26,6 +53,27 @@ const schema = a.schema({
   myGroups: a
     .query()
     .returns(a.ref("Group").array())
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  viewInvite: a
+    .query()
+    .arguments({ inviteCode: a.string().required() })
+    .returns(a.ref("Invite"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  joinGroup: a
+    .mutation()
+    .arguments({ inviteCode: a.string().required(), displayName: a.string().required() })
+    .returns(a.ref("Group"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  groupDetails: a
+    .query()
+    .arguments({ groupId: a.id().required() })
+    .returns(a.ref("GroupDetails"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(api)),
 });

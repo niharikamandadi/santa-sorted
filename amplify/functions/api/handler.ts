@@ -1,6 +1,7 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { createGroup, myGroups, UserError, type Context } from "./groups.ts";
+import { UserError, type Context } from "./common.ts";
+import { createGroup, groupDetails, joinGroup, myGroups, viewInvite } from "./groups.ts";
 
 /** What Amplify's API sends to the Lambda for each request. */
 export interface ApiEvent {
@@ -8,6 +9,12 @@ export interface ApiEvent {
   arguments: Record<string, unknown>;
   identity?: { sub?: string } | null;
 }
+
+/** Every operation the API offers. The names match amplify/data/resource.ts. */
+const operations = new Map<
+  string,
+  (context: Context, args: Record<string, unknown>) => Promise<unknown>
+>(Object.entries({ createGroup, myGroups, viewInvite, joinGroup, groupDetails }));
 
 // Created once and reused while this Lambda instance stays warm.
 const db = DynamoDBDocumentClient.from(new DynamoDBClient());
@@ -22,17 +29,11 @@ export async function handleRequest(
 ) {
   const userId = event.identity?.sub;
   if (!userId) throw new Error("Please sign in");
-  const context: Context = { db: client, table, userId };
 
   try {
-    switch (event.fieldName) {
-      case "createGroup":
-        return await createGroup(context, event.arguments);
-      case "myGroups":
-        return await myGroups(context);
-      default:
-        throw new Error(`Unknown operation ${event.fieldName}`);
-    }
+    const operation = operations.get(event.fieldName);
+    if (!operation) throw new Error(`Unknown operation ${event.fieldName}`);
+    return await operation({ db: client, table, userId }, event.arguments);
   } catch (error) {
     if (error instanceof UserError) throw error;
     // Keep the details in the private logs rather than sending them to the browser.
