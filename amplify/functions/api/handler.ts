@@ -1,8 +1,8 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { UserError, type Context } from "./common.ts";
-import { removeMember, runDraw } from "./draw.ts";
-import { createGroup, groupDetails, joinGroup, myGroups, viewInvite } from "./groups.ts";
+import { removeMember, runDraw, setGiftBought } from "./draw.ts";
+import { createGroup, groupDetails, joinGroup, myGroups, setExchangeDate, viewInvite } from "./groups.ts";
 import { saveOffLimits, saveWishlist } from "./preferences.ts";
 
 /** What Amplify's API sends to the Lambda for each request. */
@@ -27,6 +27,8 @@ const operations = new Map<
     saveOffLimits,
     runDraw,
     removeMember,
+    setGiftBought,
+    setExchangeDate,
   }),
 );
 

@@ -273,6 +273,99 @@ test("a dropout after the draw changes as few matches as possible, privately", a
   await assert.rejects(call("org", "removeMember", { groupId: id, memberId: "Bina" }), /At least 3/);
 });
 
+/** A drawn group where everyone can be asked to mark their gift. */
+async function drawnGroup(...names: string[]) {
+  const { id } = await groupWith(...names);
+  await call("org", "runDraw", { groupId: id });
+  const mark = async (user: string, bought = true) => {
+    const gifteeId = (await details(user, id)).myGiftee!.id;
+    return (await call(user, "setGiftBought", { groupId: id, gifteeId, bought })) as GroupDetails;
+  };
+  return { id, mark, everyone: ["org", ...names] };
+}
+
+test("the organiser sees how many gifts are ready, and nobody else learns anything", async () => {
+  const { id, mark, everyone } = await drawnGroup("Asha", "Bina", "Charu");
+  const before = new Map<string, GroupDetails>();
+  for (const user of everyone) before.set(user, await details(user, id));
+  assert.equal(before.get("org")!.giftsReady, 0);
+
+  assert.equal((await mark("Asha")).myGiftee!.bought, true);
+  // Every other member's whole response is exactly what it was, including Asha's giftee's.
+  for (const user of ["Bina", "Charu"]) {
+    assert.deepEqual(await details(user, id), before.get(user));
+    assert.equal(before.get(user)!.giftsReady, null);
+  }
+  assert.equal((await details("Asha", id)).giftsReady, null);
+  // For the organiser, the total is the only thing that changed.
+  assert.deepEqual(await details("org", id), { ...before.get("org")!, giftsReady: 1 });
+
+  await mark("Asha");
+  assert.equal((await details("org", id)).giftsReady, 1, "marking twice counts once");
+  await mark("Asha", false);
+  assert.equal((await details("org", id)).giftsReady, 0);
+});
+
+test("a gift can only be marked for your own current match", async () => {
+  const { id } = await groupWith("Asha", "Bina", "Charu");
+  const mark = (user: string, gifteeId: string) =>
+    call(user, "setGiftBought", { groupId: id, gifteeId, bought: true });
+  await assert.rejects(mark("Asha", "Bina"), /haven't been drawn/);
+  await call("org", "runDraw", { groupId: id });
+  const mine = (await details("Asha", id)).myGiftee!.id;
+  const notMine = ["org", "Bina", "Charu"].find((user) => user !== mine)!;
+  await assert.rejects(mark("Asha", notMine), /match has changed/);
+  await assert.rejects(mark("stranger", mine), /Group not found/);
+  assert.equal((await details("org", id)).giftsReady, 0);
+});
+
+test("after a dropout, a gift bought for the old match no longer counts", async () => {
+  const { id, mark, everyone } = await drawnGroup("Asha", "Bina", "Charu", "Divya");
+  const oldGiftee = new Map<string, string>();
+  for (const user of everyone) {
+    await mark(user);
+    oldGiftee.set(user, (await details(user, id)).myGiftee!.id);
+  }
+  assert.equal((await details("org", id)).giftsReady, 5);
+
+  await call("org", "removeMember", { groupId: id, memberId: "Divya" });
+  let stillReady = 0;
+  for (const user of everyone.filter((u) => u !== "Divya")) {
+    const { id: giftee, bought } = (await details(user, id)).myGiftee!;
+    assert.equal(bought, giftee === oldGiftee.get(user));
+    if (bought) stillReady++;
+    else {
+      // A page that was open before the change can't mark the old gift.
+      const stale = { groupId: id, gifteeId: oldGiftee.get(user), bought: true };
+      await assert.rejects(call(user, "setGiftBought", stale), /match has changed/);
+    }
+  }
+  assert.ok(stillReady < 4, "at least one match changed");
+  assert.equal((await details("org", id)).giftsReady, stillReady);
+});
+
+test("the organiser sets the exchange date and everyone sees it", async () => {
+  const { id } = await groupWith("Asha", "Bina", "Charu");
+  const set = (user: string, date: unknown) => call(user, "setExchangeDate", { groupId: id, date });
+  const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  assert.equal((await details("Asha", id)).exchangeDate, null);
+
+  await set("org", inDays(5));
+  assert.equal((await details("Asha", id)).exchangeDate, inDays(5));
+  await assert.rejects(set("Asha", inDays(6)), /Only the organiser/);
+  await assert.rejects(set("stranger", inDays(6)), /Group not found/);
+  await assert.rejects(set("org", inDays(-3)), /already passed/);
+  await assert.rejects(set("org", inDays(400)), /within the next year/);
+  for (const bad of ["2026-02-30", "soon", 5, ""]) await assert.rejects(set("org", bad), /valid date/);
+  assert.equal((await details("org", id)).exchangeDate, inDays(5));
+
+  await call("org", "runDraw", { groupId: id });
+  await set("org", inDays(7));
+  assert.equal((await details("Asha", id)).exchangeDate, inDays(7), "can change after the draw");
+  await set("org", null);
+  assert.equal((await details("Asha", id)).exchangeDate, null);
+});
+
 test("someone can be removed before the draw", async () => {
   const { id } = await groupWith("Asha", "Bina");
   await call("Asha", "saveOffLimits", { groupId: id, memberIds: ["Bina", "org"] });

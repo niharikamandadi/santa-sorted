@@ -23,6 +23,8 @@ export interface MetaItem {
   budget: number;
   /** How many people the organiser expects, if they said. Missing on older groups. */
   expectedMembers?: number | null;
+  /** When gifts are exchanged, as YYYY-MM-DD. */
+  exchangeDate?: string | null;
   /** OPEN until the draw; after that, joining and off-limits edits are locked. */
   status: string;
   organiserId: string;
@@ -37,6 +39,8 @@ export interface MemberItem {
   displayName: string;
   wishlist: string[];
   offLimits: string[];
+  /** The giftee this person has bought for. Counts only while they are still the giftee. */
+  boughtFor?: string | null;
 }
 
 export const groupKey = (groupId: string) => `GROUP#${groupId}`;

@@ -1,4 +1,4 @@
-import { GetCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import {
   drawNames,
   MIN_MEMBERS,
@@ -120,6 +120,44 @@ export async function removeMember(
   return groupDetails(context, args);
 }
 
+/**
+ * Records whether the caller has bought their gift. The caller says who they
+ * bought for, so if their match changed a moment ago, the old gift isn't counted
+ * towards the new person.
+ */
+export async function setGiftBought(
+  context: Context,
+  args: { groupId?: unknown; gifteeId?: unknown; bought?: unknown },
+): Promise<GroupDetails> {
+  const { db, table, userId } = context;
+  const { meta, members } = await readMyGroup(context, args.groupId);
+  if (meta.status === "OPEN") throw new UserError("Names haven't been drawn yet");
+  const giftee = await readMyGiftee(context, meta.pk, members);
+  if (!giftee || giftee.id !== args.gifteeId) {
+    throw new UserError("Your match has changed. Please refresh to see your new person.");
+  }
+
+  await db.send(
+    new UpdateCommand({
+      TableName: table,
+      Key: { pk: meta.pk, sk: memberKey(userId) },
+      UpdateExpression: "SET boughtFor = :giftee",
+      ConditionExpression: "attribute_exists(pk)",
+      ExpressionAttributeValues: { ":giftee": args.bought === true ? giftee.id : null },
+    }),
+  );
+  return groupDetails(context, args);
+}
+
+/** How many people have bought for their current giftee. Only ever sent to the organiser. */
+export async function countGiftsReady({ db, table }: Context, pk: string, members: MemberItem[]) {
+  const draw = await db.send(
+    new GetCommand({ TableName: table, Key: { pk, sk: "DRAW" }, ConsistentRead: true }),
+  );
+  const assignment = draw.Item?.assignment ?? {};
+  return members.filter((m) => m.boughtFor && m.boughtFor === assignment[m.userId]).length;
+}
+
 /** The person the caller drew. Reads only the caller's own entry from the saved draw. */
 export async function readMyGiftee(
   { db, table, userId }: Context,
@@ -139,9 +177,11 @@ export async function readMyGiftee(
   const giftee = members.find((member) => member.userId === gifteeId);
   return giftee
     ? {
+        id: giftee.userId,
         name: giftee.displayName,
         wishlist: giftee.wishlist,
         changed: result.Item?.changed?.[userId] === true,
+        bought: members.some((m) => m.userId === userId && m.boughtFor === giftee.userId),
       }
     : null;
 }

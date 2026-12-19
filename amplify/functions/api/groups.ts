@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { BatchGetCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { BatchGetCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { daysBetween } from "../../../lib/dates.ts";
 import { MIN_MEMBERS } from "../../../lib/draw/draw.ts";
 import {
   cleanText,
@@ -14,7 +15,7 @@ import {
   type Context,
   type MetaItem,
 } from "./common.ts";
-import { readMyGiftee } from "./draw.ts";
+import { countGiftsReady, readMyGiftee } from "./draw.ts";
 
 export interface Group {
   id: string;
@@ -42,7 +43,18 @@ export interface GroupDetails extends Group {
   myWishlist: string[];
   myOffLimits: string[];
   /** Who the caller drew, or null before the draw. */
-  myGiftee: { name: string; wishlist: string[]; changed: boolean } | null;
+  myGiftee: {
+    id: string;
+    name: string;
+    wishlist: string[];
+    /** True if a dropout gave the caller a new person. */
+    changed: boolean;
+    /** Whether the caller has bought this person's gift. */
+    bought: boolean;
+  } | null;
+  exchangeDate: string | null;
+  /** A total with no names, sent only to the organiser and only after the draw. */
+  giftsReady: number | null;
 }
 
 const MAX_BUDGET = 100_000;
@@ -216,6 +228,7 @@ export async function groupDetails(
   const { userId } = context;
   const { meta, members, me } = await readMyGroup(context, args.groupId);
   const group = toGroup(meta, userId);
+  const drawn = meta.status !== "OPEN";
   return {
     ...group,
     inviteCode: group.isOrganiser ? meta.inviteCode : null,
@@ -232,6 +245,40 @@ export async function groupDetails(
     myWishlist: me.wishlist,
     // Leaves out anyone who has since been removed from the group.
     myOffLimits: me.offLimits.filter((id) => members.some((member) => member.userId === id)),
-    myGiftee: meta.status === "OPEN" ? null : await readMyGiftee(context, meta.pk, members),
+    myGiftee: drawn ? await readMyGiftee(context, meta.pk, members) : null,
+    exchangeDate: meta.exchangeDate ?? null,
+    giftsReady:
+      drawn && group.isOrganiser ? await countGiftsReady(context, meta.pk, members) : null,
   };
+}
+
+/** Sets the day gifts are exchanged, or clears it with null. Allowed before and after the draw. */
+export async function setExchangeDate(
+  context: Context,
+  args: { groupId?: unknown; date?: unknown },
+): Promise<GroupDetails> {
+  const { db, table, userId } = context;
+  const { meta } = await readMyGroup(context, args.groupId);
+  if (meta.organiserId !== userId) throw new UserError("Only the organiser can set the date");
+
+  const date = args.date ?? null;
+  if (date !== null) {
+    // Twelve hours back, so it's never already "yesterday" in the organiser's time zone.
+    const earliest = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const days = typeof date === "string" ? daysBetween(earliest, date) : null;
+    if (days === null) throw new UserError("Please pick a valid date");
+    if (days < 0) throw new UserError("That date has already passed");
+    if (days > 366) throw new UserError("Please pick a date within the next year");
+  }
+
+  await db.send(
+    new UpdateCommand({
+      TableName: table,
+      Key: { pk: meta.pk, sk: "META" },
+      UpdateExpression: "SET exchangeDate = :date",
+      ConditionExpression: "attribute_exists(pk)",
+      ExpressionAttributeValues: { ":date": date },
+    }),
+  );
+  return groupDetails(context, args);
 }

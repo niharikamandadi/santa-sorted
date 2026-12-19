@@ -28,9 +28,11 @@ const schema = a.schema({
   }),
 
   Giftee: a.customType({
+    id: a.id().required(),
     name: a.string().required(),
     wishlist: a.string().array().required(),
     changed: a.boolean().required(),
+    bought: a.boolean().required(),
   }),
 
   GroupDetails: a.customType({
@@ -46,6 +48,8 @@ const schema = a.schema({
     myWishlist: a.string().array().required(),
     myOffLimits: a.string().array().required(),
     myGiftee: a.ref("Giftee"),
+    exchangeDate: a.string(),
+    giftsReady: a.integer(),
   }),
 
   createGroup: a
@@ -111,6 +115,24 @@ const schema = a.schema({
   removeMember: a
     .mutation()
     .arguments({ groupId: a.id().required(), memberId: a.id().required() })
+    .returns(a.ref("GroupDetails"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  setGiftBought: a
+    .mutation()
+    .arguments({
+      groupId: a.id().required(),
+      gifteeId: a.id().required(),
+      bought: a.boolean().required(),
+    })
+    .returns(a.ref("GroupDetails"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  setExchangeDate: a
+    .mutation()
+    .arguments({ groupId: a.id().required(), date: a.string() })
     .returns(a.ref("GroupDetails"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(api)),
