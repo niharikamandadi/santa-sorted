@@ -41,6 +41,8 @@ const schema = a.schema({
     isOrganiser: a.boolean().required(),
     inviteCode: a.string(),
     members: a.ref("Member").array().required(),
+    expectedMembers: a.integer(),
+    wishlistCount: a.integer().required(),
     myWishlist: a.string().array().required(),
     myOffLimits: a.string().array().required(),
     myGiftee: a.ref("Giftee"),
@@ -52,6 +54,7 @@ const schema = a.schema({
       name: a.string().required(),
       budget: a.integer().required(),
       displayName: a.string().required(),
+      expectedMembers: a.integer(),
     })
     .returns(a.ref("Group"))
     .authorization((allow) => [allow.authenticated()])

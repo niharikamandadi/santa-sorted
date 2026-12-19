@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { BatchGetCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { MIN_MEMBERS } from "../../../lib/draw/draw.ts";
 import {
   cleanText,
   groupIdOf,
@@ -35,6 +36,9 @@ export interface GroupDetails extends Group {
   /** Only sent to the organiser. */
   inviteCode: string | null;
   members: { id: string; name: string; isYou: boolean; isOrganiser: boolean }[];
+  expectedMembers: number | null;
+  /** Only the total. Who has and hasn't added one stays private. */
+  wishlistCount: number;
   myWishlist: string[];
   myOffLimits: string[];
   /** Who the caller drew, or null before the draw. */
@@ -64,7 +68,7 @@ const newMember = (pk: string, userId: string, displayName: string) => ({
 
 export async function createGroup(
   context: Context,
-  args: { name?: unknown; budget?: unknown; displayName?: unknown },
+  args: { name?: unknown; budget?: unknown; displayName?: unknown; expectedMembers?: unknown },
 ): Promise<Group> {
   const { db, table, userId } = context;
   const name = cleanText(args.name, "Group name", 60);
@@ -72,6 +76,16 @@ export async function createGroup(
   const budget = args.budget;
   if (typeof budget !== "number" || !Number.isInteger(budget) || budget < 1 || budget > MAX_BUDGET) {
     throw new UserError(`Budget must be a whole number from 1 to ${MAX_BUDGET}`);
+  }
+  const expectedMembers = args.expectedMembers ?? null;
+  if (
+    expectedMembers !== null &&
+    (typeof expectedMembers !== "number" ||
+      !Number.isInteger(expectedMembers) ||
+      expectedMembers < MIN_MEMBERS ||
+      expectedMembers > MAX_MEMBERS)
+  ) {
+    throw new UserError(`Expected people must be a whole number from ${MIN_MEMBERS} to ${MAX_MEMBERS}`);
   }
   await checkGroupLimit(context);
 
@@ -81,6 +95,7 @@ export async function createGroup(
     sk: "META",
     name,
     budget,
+    expectedMembers,
     status: "OPEN",
     organiserId: userId,
     inviteCode: randomBytes(12).toString("base64url"),
@@ -212,6 +227,8 @@ export async function groupDetails(
         isOrganiser: member.userId === meta.organiserId,
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
+    expectedMembers: meta.expectedMembers ?? null,
+    wishlistCount: members.filter((member) => member.wishlist.length > 0).length,
     myWishlist: me.wishlist,
     // Leaves out anyone who has since been removed from the group.
     myOffLimits: me.offLimits.filter((id) => members.some((member) => member.userId === id)),

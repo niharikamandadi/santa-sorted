@@ -21,6 +21,8 @@ export interface MetaItem {
   pk: string;
   name: string;
   budget: number;
+  /** How many people the organiser expects, if they said. Missing on older groups. */
+  expectedMembers?: number | null;
   /** OPEN until the draw; after that, joining and off-limits edits are locked. */
   status: string;
   organiserId: string;

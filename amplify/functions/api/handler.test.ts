@@ -63,6 +63,8 @@ test("invalid input gets a clear message and saves nothing", async () => {
     [{ displayName: "x".repeat(41) }, /Your name must be 40/],
     [{ budget: 0 }, /Budget must be/],
     [{ budget: 99.5 }, /Budget must be/],
+    [{ expectedMembers: 3 }, /Expected people must be/],
+    [{ expectedMembers: 6.5 }, /Expected people must be/],
   ] as const) {
     await assert.rejects(call("asha", "createGroup", { ...valid, ...change }), message);
   }
@@ -127,6 +129,17 @@ test("wishlists and off-limits lists are visible only to their owner", async () 
     assert.deepEqual([theirs.myWishlist, theirs.myOffLimits], [[], []]);
     assert.doesNotMatch(JSON.stringify(theirs), /secret|wishlist"|offLimits"/);
   }
+});
+
+test("group progress counts people and wishlists", async () => {
+  const { id } = (await call("org", "createGroup", { ...valid, expectedMembers: 6 })) as Group;
+  const inviteCode = (await details("org", id)).inviteCode;
+  await call("Asha", "joinGroup", { inviteCode, displayName: "Asha B" });
+  await call("Asha", "saveWishlist", { groupId: id, items: ["socks"] });
+  const { expectedMembers, wishlistCount, members } = await details("org", id);
+  assert.deepEqual([members.length, expectedMembers, wishlistCount], [2, 6, 1]);
+  const unspecified = await groupWith();
+  assert.equal((await details("org", unspecified.id)).expectedMembers, null);
 });
 
 test("wishlists are checked, and only members can save one", async () => {
