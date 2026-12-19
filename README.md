@@ -2,7 +2,7 @@
 
 **Fair draws. Private wishlists. Zero drama.**
 
-A Secret Santa app for hostels, built on AWS for Winter Hacks.
+A Secret Santa app for friend groups, hostels and teams. Built on AWS for Winter Hacks.
 
 **Try it: https://santa-sorted.amplify.app**
 
