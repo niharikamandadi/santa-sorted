@@ -1,5 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { groupDetails, removeMember, saveOffLimits, saveWishlist, type GroupDetails } from "./api";
+import {
+  groupDetails,
+  myChats,
+  removeMember,
+  saveOffLimits,
+  saveWishlist,
+  sendMessage,
+  type GroupDetails,
+  type MyChats,
+} from "./api";
+import { Chat } from "./Chat";
 import { Countdown } from "./Countdown";
 import { DrawNames } from "./Draw";
 import { ExchangeDate } from "./ExchangeDate";
@@ -12,9 +22,31 @@ export function GroupPage({ id }: { id: string }) {
   const [group, setGroup] = useState<GroupDetails>();
   const [error, setError] = useState("");
 
+  const [chats, setChats] = useState<MyChats>();
+  const [chatError, setChatError] = useState("");
+
   useEffect(() => {
     groupDetails(id).then(setGroup, (e) => setError(messageOf(e)));
   }, [id]);
+
+  // Loads once names are drawn, and again if someone leaves, since matches may have changed.
+  const drawn = group !== undefined && group.status !== "OPEN";
+  const memberCount = group?.members.length;
+  useEffect(() => {
+    if (!drawn) return;
+    let current = true;
+    setChats(undefined);
+    setChatError("");
+    myChats(id).then(
+      (loaded) => current && setChats(loaded),
+      (e) => current && setChatError(messageOf(e)),
+    );
+    return () => {
+      current = false;
+    };
+  }, [id, drawn, memberCount]);
+
+  const refreshChats = async () => setChats(await myChats(id));
 
   return (
     <>
@@ -32,8 +64,24 @@ export function GroupPage({ id }: { id: string }) {
           </section>
           {group.myGiftee && (
             // The key wraps the gift up again if a dropout changes the match.
-            <Reveal key={group.myGiftee.id} groupId={group.id} giftee={group.myGiftee} onChange={setGroup} />
+            <Reveal key={group.myGiftee.id} groupId={id} giftee={group.myGiftee} onChange={setGroup}>
+              <h3>Ask a question</h3>
+              <p>You'll show up as "Your Secret Santa", so don't sign your name.</p>
+              {chatError && <p role="alert" className="error">{chatError}</p>}
+              {chats && (
+                <Chat
+                  messages={chats.withGiftee}
+                  them={group.myGiftee.name}
+                  label={`Message to ${group.myGiftee.name}`}
+                  onRefresh={refreshChats}
+                  onSend={async (text) =>
+                    setChats(await sendMessage(id, { gifteeId: group.myGiftee!.id }, text))
+                  }
+                />
+              )}
+            </Reveal>
           )}
+          {drawn && <FromSanta groupId={id} chats={chats} error={chatError} onChange={setChats} onRefresh={refreshChats} />}
           <Members group={group} onChange={setGroup} />
           {group.isOrganiser && <ExchangeDate group={group} onChange={setGroup} />}
           <Wishlist group={group} />
@@ -44,6 +92,41 @@ export function GroupPage({ id }: { id: string }) {
         </>
       )}
     </>
+  );
+}
+
+/** The giftee's side. The server never says who the Santa is, so this can't either. */
+function FromSanta({
+  groupId,
+  chats,
+  error,
+  onChange,
+  onRefresh,
+}: {
+  groupId: string;
+  chats: MyChats | undefined;
+  error: string;
+  onChange: (chats: MyChats) => void;
+  onRefresh: () => Promise<void>;
+}) {
+  const chat = chats?.withSanta;
+  return (
+    <section className="card">
+      <h2>Your Secret Santa</h2>
+      {error && <p role="alert" className="error">{error}</p>}
+      {!chats && !error && <p>Loading…</p>}
+      {chats && !chat && <p>If your Santa has a question, it will appear here and you can reply.</p>}
+      {chat && (
+        <Chat
+          key={chat.chatId}
+          messages={chat.messages}
+          them="Your Secret Santa"
+          label="Your reply"
+          onRefresh={onRefresh}
+          onSend={async (text) => onChange(await sendMessage(groupId, { chatId: chat.chatId }, text))}
+        />
+      )}
+    </section>
   );
 }
 

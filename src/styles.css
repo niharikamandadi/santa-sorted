@@ -84,8 +84,8 @@ a { color: var(--pine); }
 .members li:first-child { border-top: 0; }
 .members span { display: block; color: var(--muted); font-size: 0.95rem; }
 
-.card label, .group-head label { display: block; margin-bottom: 1rem; font-weight: 600; }
-.card input:not([type="checkbox"]), .card textarea, .group-head input {
+.card label, .group-head label, .chat label { display: block; margin-bottom: 1rem; font-weight: 600; }
+.card input:not([type="checkbox"]), .card textarea, .chat textarea, .group-head input {
   display: block;
   width: 100%;
   margin-top: 0.25rem;
@@ -100,7 +100,7 @@ a { color: var(--pine); }
 .card textarea { margin: 0 0 1rem; resize: vertical; }
 ::placeholder { color: #85786a; opacity: 1; }
 
-.card button, .invite button, .bought button {
+.card button, .invite button, .bought button, .chat button {
   width: 100%;
   padding: 0.7rem;
   border: 0;
@@ -111,9 +111,9 @@ a { color: var(--pine); }
   font-weight: 700;
   cursor: pointer;
 }
-.card button:hover, .invite button:hover, .bought button:hover { background: var(--pine-deep); }
-.card button:disabled, .bought button:disabled { opacity: 0.55; cursor: default; }
-.card button.quiet, .bought button.quiet { padding: 0.5rem; background: none; color: var(--pine); font-weight: 600; text-decoration: underline; }
+.card button:hover, .invite button:hover, .bought button:hover, .chat button:hover { background: var(--pine-deep); }
+.card button:disabled, .bought button:disabled, .chat button:disabled { opacity: 0.55; cursor: default; }
+.card button.quiet, .bought button.quiet, .chat button.quiet { padding: 0.5rem; background: none; color: var(--pine); font-weight: 600; text-decoration: underline; }
 .card button.remove { float: right; width: auto; margin: -0.35rem 0; padding: 0.35rem 0; background: none; color: var(--red); font-size: 0.95rem; font-weight: 600; text-decoration: underline; }
 
 fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
@@ -159,6 +159,18 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
 .bought { margin-top: 1.25rem; }
 .bought p { margin: 0 0 0.25rem; color: var(--pine); }
 .bought button + p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.35; }
+/* Chat: what you wrote sits on the right in green, theirs on the left. */
+.match h3 { margin: 1.5rem 0 0.25rem; padding-top: 1rem; border-top: 2px dashed var(--line); color: var(--pine); font-size: 1.05rem; text-align: left; }
+.match .wishes h3 { margin-top: 0; padding-top: 0; border-top: 0; }
+.match h3 + p { margin: 0 0 1rem; color: var(--muted); font-size: 0.95rem; line-height: 1.35; text-align: left; }
+.chat { text-align: left; }
+.chat ol { display: grid; gap: 0.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.chat li { max-width: 85%; padding: 0.5rem 0.8rem; border-radius: 0.9rem; overflow-wrap: anywhere; line-height: 1.4; white-space: pre-wrap; }
+.chat li b { display: block; font-size: 0.85rem; }
+.chat .mine { justify-self: end; border-bottom-right-radius: 0.2rem; background: var(--pine); color: #fff; }
+.chat .theirs { justify-self: start; border-bottom-left-radius: 0.2rem; background: #f1e4c8; }
+.chat form p { margin: 0 0 0.5rem; }
+.chat textarea { resize: vertical; }
 .opened .gift { font-size: 1rem; }
 .opened .gift svg { width: 10rem; }
 .opened .gift .lid { opacity: 0; animation: lift 0.6s ease-in; }

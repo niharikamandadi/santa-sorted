@@ -1,8 +1,9 @@
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../amplify/data/resource";
+import type { Message, MyChats } from "../amplify/functions/api/chat";
 import type { Group, GroupDetails, Invite } from "../amplify/functions/api/groups";
 
-export type { Group, GroupDetails, Invite };
+export type { Group, GroupDetails, Invite, Message, MyChats };
 
 // Created on first use, because Amplify must be configured before this runs.
 let cached: ReturnType<typeof generateClient<Schema>> | undefined;
@@ -73,4 +74,17 @@ export async function setGiftBought(
 /** A null date clears it. */
 export async function setExchangeDate(groupId: string, date: string | null): Promise<GroupDetails> {
   return unwrap<GroupDetails>(await client().mutations.setExchangeDate({ groupId, date }));
+}
+
+export async function myChats(groupId: string): Promise<MyChats> {
+  return unwrap<MyChats>(await client().queries.myChats({ groupId }));
+}
+
+/** Give gifteeId to write to your giftee, or chatId to reply to your Santa. */
+export async function sendMessage(
+  groupId: string,
+  to: { gifteeId: string } | { chatId: string },
+  text: string,
+): Promise<MyChats> {
+  return unwrap<MyChats>(await client().mutations.sendMessage({ groupId, ...to, text }));
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { setGiftBought, type GroupDetails } from "./api";
 import { useAction } from "./useAction";
 
@@ -7,10 +7,13 @@ export function Reveal({
   groupId,
   giftee,
   onChange,
+  children,
 }: {
   groupId: string;
   giftee: NonNullable<GroupDetails["myGiftee"]>;
   onChange: (group: GroupDetails) => void;
+  /** Shown inside the opened card, so it stays hidden while the gift is wrapped. */
+  children?: ReactNode;
 }) {
   const { busy, error, run } = useAction();
   const [opened, setOpened] = useState(false);
@@ -52,6 +55,7 @@ export function Reveal({
             {error && <p role="alert" className="error">{error}</p>}
             {!giftee.bought && <p>The organiser only sees how many gifts are ready, not whose.</p>}
           </div>
+          {children}
         </div>
       ) : (
         <>
