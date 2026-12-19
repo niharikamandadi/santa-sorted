@@ -28,7 +28,7 @@ export function Masthead() {
         ))}
       </div>
       <a href="#/" className="brand">Santa Sorted</a>
-      <p>Fair draws and private wishlists for your hostel.</p>
+      <p>Fair draws. Private wishlists. Zero drama.</p>
       <svg className="drift" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 22C50 4 96 6 146 20s98 14 146-2 80-10 108 2v16H0z" />
       </svg>
