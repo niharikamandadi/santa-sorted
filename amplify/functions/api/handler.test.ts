@@ -227,6 +227,68 @@ test("a draw is not saved if someone joins while it is running", async () => {
   assert.ok((await details("Late", id)).myGiftee);
 });
 
+test("a dropout after the draw changes as few matches as possible, privately", async () => {
+  const names = ["Asha", "Bina", "Charu", "Divya"];
+  const { id } = await groupWith(...names);
+  await call("org", "runDraw", { groupId: id });
+  const nameOf = (user: string) => (user === "org" ? "Org" : user);
+  const matches = async (users: string[]) =>
+    new Map(await Promise.all(
+      users.map(async (u) => [u, (await details(u, id)).myGiftee!] as const),
+    ));
+
+  const before = await matches(["org", ...names]);
+  const stayed = ["org", "Asha", "Bina", "Charu"];
+  const result = (await call("org", "removeMember", { groupId: id, memberId: "Divya" })) as GroupDetails;
+  const after = await matches(stayed);
+
+  assert.deepEqual([...after.values()].map((g) => g.name).sort(), stayed.map(nameOf).sort());
+  for (const user of stayed) {
+    const giftee = after.get(user)!;
+    assert.notEqual(giftee.name, nameOf(user));
+    const isDifferent = giftee.name !== before.get(user)!.name;
+    assert.equal(giftee.changed, isDifferent, "exactly the people affected are told");
+  }
+  const changes = [...after.values()].filter((g) => g.changed).length;
+  assert.ok(changes === 1 || changes === 2);
+  assert.deepEqual(Object.keys(result).sort(), Object.keys(await details("org", id)).sort());
+  await assert.rejects(details("Divya", id), /Group not found/);
+  const stillListed = (await call("Divya", "myGroups")) as Group[];
+  assert.ok(!stillListed.some((group) => group.id === id));
+
+  await call("org", "removeMember", { groupId: id, memberId: "Charu" });
+  await assert.rejects(call("org", "removeMember", { groupId: id, memberId: "Bina" }), /At least 3/);
+});
+
+test("someone can be removed before the draw", async () => {
+  const { id } = await groupWith("Asha", "Bina");
+  await call("Asha", "saveOffLimits", { groupId: id, memberIds: ["Bina", "org"] });
+  await call("org", "removeMember", { groupId: id, memberId: "Bina" });
+  const group = await details("Asha", id);
+  assert.equal(group.members.length, 2);
+  assert.deepEqual(group.myOffLimits, ["org"]);
+});
+
+test("only the organiser can remove people, and not themselves", async () => {
+  const { id } = await groupWith("Asha", "Bina");
+  const remove = (user: string, memberId: string) =>
+    call(user, "removeMember", { groupId: id, memberId });
+  await assert.rejects(remove("Asha", "Bina"), /Only the organiser/);
+  await assert.rejects(remove("org", "org"), /can't be removed/);
+  await assert.rejects(remove("org", "stranger"), /isn't in this group/);
+  assert.equal((await details("org", id)).members.length, 3);
+});
+
+test("if nobody can be re-matched, the draw stays as it was", async () => {
+  const { id } = await groupWith("Asha", "Bina", "Charu");
+  // Once Charu goes, Asha has nobody left to give to.
+  await call("Asha", "saveOffLimits", { groupId: id, memberIds: ["org", "Bina"] });
+  await call("org", "runDraw", { groupId: id });
+  const before = await details("Asha", id);
+  await assert.rejects(call("org", "removeMember", { groupId: id, memberId: "Charu" }), /off-limits/);
+  assert.deepEqual(await details("Asha", id), before);
+});
+
 test("many people can join at the same moment", async () => {
   const { id, inviteCode } = await groupWith();
   const names = Array.from({ length: 20 }, (_, i) => `crowd${i}`);

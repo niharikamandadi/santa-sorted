@@ -38,7 +38,7 @@ export interface GroupDetails extends Group {
   myWishlist: string[];
   myOffLimits: string[];
   /** Who the caller drew, or null before the draw. */
-  myGiftee: { name: string; wishlist: string[] } | null;
+  myGiftee: { name: string; wishlist: string[]; changed: boolean } | null;
 }
 
 const MAX_BUDGET = 100_000;
@@ -213,7 +213,8 @@ export async function groupDetails(
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     myWishlist: me.wishlist,
-    myOffLimits: me.offLimits,
+    // Leaves out anyone who has since been removed from the group.
+    myOffLimits: me.offLimits.filter((id) => members.some((member) => member.userId === id)),
     myGiftee: meta.status === "OPEN" ? null : await readMyGiftee(context, meta.pk, members),
   };
 }

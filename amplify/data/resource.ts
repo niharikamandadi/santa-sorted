@@ -30,6 +30,7 @@ const schema = a.schema({
   Giftee: a.customType({
     name: a.string().required(),
     wishlist: a.string().array().required(),
+    changed: a.boolean().required(),
   }),
 
   GroupDetails: a.customType({
@@ -100,6 +101,13 @@ const schema = a.schema({
   runDraw: a
     .mutation()
     .arguments({ groupId: a.id().required() })
+    .returns(a.ref("GroupDetails"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(api)),
+
+  removeMember: a
+    .mutation()
+    .arguments({ groupId: a.id().required(), memberId: a.id().required() })
     .returns(a.ref("GroupDetails"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(api)),
