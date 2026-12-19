@@ -152,6 +152,17 @@ test("after a dropout, chats between old matches are gone and the rest are kept"
   }
   assert.ok(kept < newPairs.size);
   assert.equal((await saved()).length, kept, "old chats are deleted, not just hidden");
+
+  // Even once the new Santa has written, a reply from an old page must not reach them.
+  for (const [santa, giftee] of newPairs) {
+    if (oldPairs.get(santa) === giftee) continue;
+    await write(santa, "hello from someone new");
+    const oldReply = { groupId, chatId: oldChatIds.get(giftee), text: "meant for my old Santa" };
+    await assert.rejects(call(giftee, "sendMessage", oldReply), /chat has ended/);
+    assert.deepEqual((await chats(santa)).withGiftee, [
+      { fromMe: true, text: "hello from someone new" },
+    ]);
+  }
   await assert.rejects(chats("id-4"), /Group not found/);
 });
 
