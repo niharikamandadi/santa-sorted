@@ -153,6 +153,13 @@
         "Giftee": {
           "name": "Giftee",
           "fields": {
+            "id": {
+              "name": "id",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true,
+              "attributes": []
+            },
             "name": {
               "name": "name",
               "isArray": false,
@@ -170,6 +177,13 @@
             },
             "changed": {
               "name": "changed",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": true,
+              "attributes": []
+            },
+            "bought": {
+              "name": "bought",
               "isArray": false,
               "type": "Boolean",
               "isRequired": true,
@@ -268,6 +282,20 @@
               "type": {
                 "nonModel": "Giftee"
               },
+              "isRequired": false,
+              "attributes": []
+            },
+            "exchangeDate": {
+              "name": "exchangeDate",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false,
+              "attributes": []
+            },
+            "giftsReady": {
+              "name": "giftsReady",
+              "isArray": false,
+              "type": "Int",
               "isRequired": false,
               "attributes": []
             }
@@ -453,6 +481,56 @@
               "isArray": false,
               "type": "ID",
               "isRequired": true
+            }
+          }
+        },
+        "setGiftBought": {
+          "name": "setGiftBought",
+          "isArray": false,
+          "type": {
+            "nonModel": "GroupDetails"
+          },
+          "isRequired": false,
+          "arguments": {
+            "groupId": {
+              "name": "groupId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "gifteeId": {
+              "name": "gifteeId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "bought": {
+              "name": "bought",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": true
+            }
+          }
+        },
+        "setExchangeDate": {
+          "name": "setExchangeDate",
+          "isArray": false,
+          "type": {
+            "nonModel": "GroupDetails"
+          },
+          "isRequired": false,
+          "arguments": {
+            "groupId": {
+              "name": "groupId",
+              "isArray": false,
+              "type": "ID",
+              "isRequired": true
+            },
+            "date": {
+              "name": "date",
+              "isArray": false,
+              "type": "String",
+              "isRequired": false
             }
           }
         }
