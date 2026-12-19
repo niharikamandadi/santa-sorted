@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import type { GroupDetails } from "./api";
+import { setGiftBought, type GroupDetails } from "./api";
+import { useAction } from "./useAction";
 
 /** Wrapped until tapped, so opening the page next to a friend doesn't give it away. */
-export function Reveal({ giftee }: { giftee: NonNullable<GroupDetails["myGiftee"]> }) {
+export function Reveal({
+  groupId,
+  giftee,
+  onChange,
+}: {
+  groupId: string;
+  giftee: NonNullable<GroupDetails["myGiftee"]>;
+  onChange: (group: GroupDetails) => void;
+}) {
+  const { busy, error, run } = useAction();
   const [opened, setOpened] = useState(false);
   const card = useRef<HTMLDivElement>(null);
 
@@ -26,6 +36,21 @@ export function Reveal({ giftee }: { giftee: NonNullable<GroupDetails["myGiftee"
             ) : (
               <p>No wishlist yet. Check back in a day or two.</p>
             )}
+          </div>
+          <div className="bought" role="status">
+            {giftee.bought && <p><strong>Gift bought. Nice work, Santa!</strong></p>}
+            <button
+              type="button"
+              className={giftee.bought ? "quiet" : undefined}
+              disabled={busy}
+              onClick={() =>
+                void run(async () => onChange(await setGiftBought(groupId, giftee.id, !giftee.bought)))
+              }
+            >
+              {busy ? "Saving…" : giftee.bought ? "Undo" : "I've bought the gift"}
+            </button>
+            {error && <p role="alert" className="error">{error}</p>}
+            {!giftee.bought && <p>The organiser only sees how many gifts are ready, not whose.</p>}
           </div>
         </div>
       ) : (

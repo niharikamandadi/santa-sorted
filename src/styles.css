@@ -46,6 +46,13 @@ a { color: var(--pine); }
 .back { margin: 0 0 0.75rem; }
 .group-head { margin-bottom: 1.5rem; }
 .group-head h1 { color: var(--red); font-size: 2rem; }
+/* The countdown number sits on a hanging bauble. */
+.countdown { display: flex; gap: 1rem; align-items: center; margin: 1.5rem 0 1.25rem; }
+.countdown p { margin: 0; }
+.countdown strong { display: block; color: var(--pine); font-family: var(--display); font-size: 1.5rem; font-weight: 400; line-height: 1.2; }
+.bauble { position: relative; flex: none; display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #cf4a4d, var(--red) 45%, var(--red-deep)); color: #fff; font-family: var(--display); font-size: 2.25rem; line-height: 1; }
+.bauble::before { content: ""; position: absolute; top: -0.55rem; left: 50%; width: 1.1rem; height: 0.7rem; margin-left: -0.55rem; border-radius: 3px 3px 0 0; background: var(--glow); }
+
 .progress { margin: 1rem 0; }
 .progress p { margin: 0; font-weight: 600; }
 .lights { display: flex; justify-content: space-between; max-width: 24rem; margin-bottom: 0.5rem; padding: 0 0.25rem; border-top: 2px solid var(--pine); }
@@ -93,7 +100,7 @@ a { color: var(--pine); }
 .card textarea { margin: 0 0 1rem; resize: vertical; }
 ::placeholder { color: #85786a; opacity: 1; }
 
-.card button, .invite button {
+.card button, .invite button, .bought button {
   width: 100%;
   padding: 0.7rem;
   border: 0;
@@ -104,8 +111,9 @@ a { color: var(--pine); }
   font-weight: 700;
   cursor: pointer;
 }
-.card button:hover, .invite button:hover { background: var(--pine-deep); }
-.card button:disabled { opacity: 0.55; cursor: default; }
+.card button:hover, .invite button:hover, .bought button:hover { background: var(--pine-deep); }
+.card button:disabled, .bought button:disabled { opacity: 0.55; cursor: default; }
+.card button.quiet, .bought button.quiet { padding: 0.5rem; background: none; color: var(--pine); font-weight: 600; text-decoration: underline; }
 .card button.remove { float: right; width: auto; margin: -0.35rem 0; padding: 0.35rem 0; background: none; color: var(--red); font-size: 0.95rem; font-weight: 600; text-decoration: underline; }
 
 fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
@@ -148,6 +156,9 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
 .wishes h3 { margin: 0 0 0.25rem; color: var(--pine); font-size: 1.05rem; }
 .wishes ul { margin: 0; padding-left: 1.25rem; overflow-wrap: anywhere; }
 .wishes p { margin: 0; text-align: center; }
+.bought { margin-top: 1.25rem; }
+.bought p { margin: 0 0 0.25rem; color: var(--pine); }
+.bought button + p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.35; }
 .opened .gift { font-size: 1rem; }
 .opened .gift svg { width: 10rem; }
 .opened .gift .lid { opacity: 0; animation: lift 0.6s ease-in; }

@@ -3,7 +3,10 @@ import type { GroupDetails } from "./api";
 const MAX_BULBS = 12;
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** "4 of 6 joined, 3 wishlists added", with a string of lights that fills up to match. */
+/**
+ * "4 of 6 joined, 3 wishlists added", with a string of lights that fills up to match.
+ * After the draw, the organiser's lights show gifts ready instead.
+ */
 export function Progress({ group }: { group: GroupDetails }) {
   const joined = group.members.length;
   const open = group.status === "OPEN";
@@ -17,7 +20,7 @@ export function Progress({ group }: { group: GroupDetails }) {
   // One bulb per person, or twelve bulbs standing in for a larger group.
   const bulbs = Math.min(total, MAX_BULBS);
   const scale = (n: number) => Math.round((n / total) * bulbs);
-  const lit = scale(group.wishlistCount);
+  const lit = scale(group.giftsReady ?? group.wishlistCount);
   const on = scale(joined);
 
   return (
@@ -28,6 +31,9 @@ export function Progress({ group }: { group: GroupDetails }) {
         ))}
       </div>
       <p>{people}, {count(group.wishlistCount, "wishlist")} added</p>
+      {group.giftsReady !== null && (
+        <p>{group.giftsReady === joined ? `All ${joined} gifts ready` : `${group.giftsReady} of ${joined} gifts ready`}</p>
+      )}
     </div>
   );
 }

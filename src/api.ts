@@ -59,3 +59,18 @@ export async function runDraw(groupId: string): Promise<GroupDetails> {
 export async function removeMember(groupId: string, memberId: string): Promise<GroupDetails> {
   return unwrap<GroupDetails>(await client().mutations.removeMember({ groupId, memberId }));
 }
+
+export async function setGiftBought(
+  groupId: string,
+  gifteeId: string,
+  bought: boolean,
+): Promise<GroupDetails> {
+  return unwrap<GroupDetails>(
+    await client().mutations.setGiftBought({ groupId, gifteeId, bought }),
+  );
+}
+
+/** A null date clears it. */
+export async function setExchangeDate(groupId: string, date: string | null): Promise<GroupDetails> {
+  return unwrap<GroupDetails>(await client().mutations.setExchangeDate({ groupId, date }));
+}

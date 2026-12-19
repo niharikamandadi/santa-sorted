@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { groupDetails, removeMember, saveOffLimits, saveWishlist, type GroupDetails } from "./api";
+import { Countdown } from "./Countdown";
 import { DrawNames } from "./Draw";
+import { ExchangeDate } from "./ExchangeDate";
 import { Progress } from "./Progress";
 import { Reveal } from "./Reveal";
 import { messageOf, useAction } from "./useAction";
@@ -24,11 +26,16 @@ export function GroupPage({ id }: { id: string }) {
           <section className="group-head">
             <h1>{group.name}</h1>
             <p>Budget ₹{group.budget.toLocaleString("en-IN")} per gift</p>
+            {group.exchangeDate && <Countdown date={group.exchangeDate} />}
             <Progress group={group} />
             {group.inviteCode && group.status === "OPEN" && <InviteLink code={group.inviteCode} />}
           </section>
-          {group.myGiftee && <Reveal giftee={group.myGiftee} />}
+          {group.myGiftee && (
+            // The key wraps the gift up again if a dropout changes the match.
+            <Reveal key={group.myGiftee.id} groupId={group.id} giftee={group.myGiftee} onChange={setGroup} />
+          )}
           <Members group={group} onChange={setGroup} />
+          {group.isOrganiser && <ExchangeDate group={group} onChange={setGroup} />}
           <Wishlist group={group} />
           <OffLimits group={group} />
           {group.isOrganiser && group.status === "OPEN" && (
