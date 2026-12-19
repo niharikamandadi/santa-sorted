@@ -20,7 +20,9 @@ Drawing paper slips works until someone picks their own name, gets their roommat
 2. **Join** and add a private wishlist. Mark anyone you shouldn't be matched with, like a roommate or sibling.
 3. **Draw names.** Nobody gets themselves, and off-limits pairs are respected in both directions.
 4. **Open your gift** to see who you got and what they'd like. Nobody else's match is ever sent to you, even if you're the organiser.
-5. **If someone drops out,** the app re-matches as few people as possible. Only the people affected are told.
+5. **Count down to the day.** The organiser sets a gift exchange date, and everyone sees how long is left.
+6. **Mark your gift as bought.** The organiser sees a total, like "3 of 5 gifts ready", but not whose.
+7. **If someone drops out,** the app re-matches as few people as possible. Only the people affected are told.
 
 ## How it works
 
@@ -52,13 +54,14 @@ When someone leaves, their Santa has nobody to give to and their giftee has no S
 
 - The browser never reads the database. Every request goes through one Lambda, which takes your identity from the verified sign-in token and not from the request.
 - The server sends you only your own lists and your own match, so there is nothing hidden in the page to find.
+- Only the organiser is sent the number of gifts ready. A test checks that when someone marks a gift, nothing changes in any other member's data.
 - The draw is saved only if the group hasn't changed since it was read, so someone joining at that moment can't be left out.
 
 The limit: whoever runs the AWS account can still open the database.
 
 ## Tested
 
-34 automated tests cover the algorithms and the backend:
+41 automated tests cover the algorithms and the backend:
 
 - The draw and the re-match are compared with brute force on small groups.
 - A chi-square test checks that every valid draw is equally likely.
