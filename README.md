@@ -27,6 +27,8 @@ Drawing paper slips works until someone picks their own name, gets their roommat
 
 ## How it works
 
+For the decisions behind this, what we rejected and the known limits, see the [design notes](docs/DESIGN.md).
+
 ```
 React app (Amplify Hosting)
    |  signs in with Amazon Cognito and gets a token
@@ -87,6 +89,10 @@ npm run dev
 - `lib/draw`: the draw and re-match algorithms
 - `amplify`: the backend (login, API, Lambda and table)
 - `src`: the React app
+
+## Built with
+
+React, TypeScript and AWS Amplify, with Claude Code as the AI coding assistant.
 
 ## What's next
 
